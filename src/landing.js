@@ -89,7 +89,7 @@ function hero() {
   const rim = new THREE.DirectionalLight(0xff7a40, 1.6)
   rim.position.set(-0.6, 0.8, -1)
   stage.scene.add(rim, floor())
-  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? -w * 0.1 : -w * 0.24, w < 900 ? h * 0.3 : h * 0.02, w, h)
+  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? -w * 0.1 : -w * 0.36, w < 900 ? h * 0.3 : h * 0.06, w, h)
 
   const L = { v: 0 }
   const mouse = { x: 0.3, y: 0, tx: 0.3, ty: 0 }
@@ -120,7 +120,7 @@ function hero() {
       R.lit(L.v)
     }
     stage.camera.position.y = 0.3 + scroll.p * 0.15
-    stage.camera.position.z = stage.camera.aspect < 0.8 ? 2.1 : 1.3 // phones: smaller lamp, above the headline
+    stage.camera.position.z = stage.camera.aspect < 0.8 ? 2.1 : 1.6 // phones: smaller lamp, above the headline
     stage.camera.lookAt(0, 0.17, 0)
   })
   stage.resize()
