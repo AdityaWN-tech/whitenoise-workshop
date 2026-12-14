@@ -199,7 +199,7 @@ function journey() {
   key.position.set(0.8, 1.2, 1)
   stage.scene.add(hemi, key)
   // The canvas spans the whole stage (so light never stops at an edge); the lamp sits right of the copy on wide screens.
-  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? 0 : -w * 0.17, 0, w, h)
+  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? 0 : -w * 0.17, w < 900 ? h * 0.07 : 0, w, h) // narrow: lift the lamp clear of the swatches
   const S = { show: 0, wire: 0, solid: 0, clip: 1, printer: 0, rot: -0.9, dist: 1, lit: 0, nod: 0 }
   const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1)
   const wireMat = new THREE.LineBasicMaterial({ color: 0x0b0b0f, transparent: true })

@@ -340,7 +340,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   .prompt{border-radius:16px;padding:10px 14px;margin-bottom:12px}.prompt-label{display:none}
   html.motion .j-ai .chips{display:none}
   .prompt p{font-size:12px}
-  html.motion .j-refine .chips,html.motion .j-refine .swatches{position:static}
+  html.motion .j-refine{justify-content:flex-end;align-items:center}html.motion .j-refine .chips{display:none}
+  html.motion .j-refine .swatches{position:static;justify-content:center}
   .dims{display:none}
   .gal-card{min-height:auto}.gal-card img{max-height:34vh}
   html.motion .d-panel{left:20px;right:20px;width:auto;top:calc(var(--nav) + 10px);bottom:auto;justify-content:flex-start}
@@ -350,9 +351,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   html.motion .d-close .t-xl{font-size:32px}
   .tool-card{flex-basis:250px}
 }
+@media (min-width:641px) and (max-width:900px){
+  .j-scene .t-lg{font-size:46px}.j-scene p:last-child{font-size:18px}
+  .concepts img{height:18vh}.concepts figure{padding:14px 12px 10px}.concepts figcaption{font-size:10px}
+}
 @media (max-width:640px){
   .nav nav{display:none}
   .wrap{width:calc(100% - 36px)}
+  .guide-hint{white-space:normal;text-align:center;width:calc(100% - 36px);font-size:13px;padding:10px 16px}
   .hero{padding:20px 0 0}
   .t-mega{font-size:clamp(56px,17.5vw,120px)}
   .what,.gal{padding-top:80px}
