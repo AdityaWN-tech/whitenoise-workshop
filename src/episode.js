@@ -1,13 +1,14 @@
 // Episode documentary: product → exploded view → each component → tools & workflow → assembly, all scroll-driven.
 // The GLB's top-level objects must be named by the component keys in lib/content.js (plus "base").
 import * as THREE from 'three'
-import { gsap, ScrollTrigger, createStage, studioLights, loadModel, reducedMotion, webglOK } from './stage.js'
+import { gsap, ScrollTrigger, createStage, studioLights, loadModel, reducedMotion, webglOK, smoothScroll } from './stage.js'
 
 const root = document.querySelector('.doc')
 if (root && !reducedMotion() && webglOK()) start()
 
 function start() {
   document.documentElement.classList.add('motion')
+  smoothScroll()
   const $ = (s) => root.querySelector(s)
   const canvas = $('.d-canvas')
   const keys = canvas.dataset.keys.split(',')
@@ -82,14 +83,14 @@ function start() {
   })
   stage.resize()
 
-  const show = (el, at, dur = 0.25) => tl.fromTo(el, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: dur }, at)
-  const hide = (el, at, dur = 0.2) => tl.to(el, { autoAlpha: 0, y: -30, duration: dur }, at)
+  const show = (el, at, dur = 0.3) => tl.fromTo(el, { autoAlpha: 0, y: 70, rotate: 1.5 }, { autoAlpha: 1, y: 0, rotate: 0, duration: dur, ease: 'expo.out' }, at)
+  const hide = (el, at, dur = 0.22) => tl.to(el, { autoAlpha: 0, y: -60, duration: dur, ease: 'power2.in' }, at)
   const n = comps.length
   const T = { explode: 1, comps: 2, tools: 2 + n, assemble: 3.6 + n, end: 4.8 + n }
 
   const tl = gsap.timeline({
     defaults: { ease: 'power2.inOut' },
-    scrollTrigger: { trigger: root, pin: $('.d-pin'), start: 'top top', end: `+=${(T.end + 1) * 110}%`, scrub: 0.8, anticipatePin: 1 },
+    scrollTrigger: { trigger: root, pin: $('.d-pin'), start: 'top top', end: `+=${(T.end + 1) * 230}%`, scrub: 1.4, anticipatePin: 1 },
     onUpdate() {
       const t = tl.time()
       const i = t < T.explode ? 0 : t < T.comps ? 1 : t < T.tools ? 2 : t < T.assemble ? 3 : 4

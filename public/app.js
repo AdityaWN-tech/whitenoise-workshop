@@ -36,7 +36,7 @@ document.addEventListener('submit', async (e) => {
     const data = await res.json().catch(() => ({}))
     if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
     say(data.returning ? 'Welcome back! Opening the episode library…' : 'You’re in! Opening the episode library…', 'ok')
-    const next = form.querySelector('[name=next]').value || '/'
+    const next = form.querySelector('[name=next]').value || '/episodes'
     setTimeout(() => { location.href = next; if (next.includes('#')) location.reload() }, 700)
   } catch (err) {
     say(err.message === 'Failed to fetch' ? 'No connection. Check your internet and try again.' : err.message, 'err')

@@ -20,5 +20,5 @@ Hono on Vercel, Neon Postgres for data, Vercel Blob for pictures and PDFs.
 
 - Words for the landing story and the Episode 01 documentary live in `lib/content.js`; the flat illustrations in `lib/illustrations.js`.
 - Scene code is in `src/` (GSAP ScrollTrigger + Three.js). After editing it run `npm run build:js`; the bundles in `public/js/` are committed so Vercel needs no build step.
-- 3D models are made by the Blender scripts in `scripts/blender/` (`npm run build:models`, needs Blender). To use a different episode model, export a GLB whose top-level objects are named like the component keys in `lib/content.js` (`dock`, `pens`, `cables`, `tray`, `sticky`, plus `base`) and point `model` at it.
+- 3D models and renders are made by the Blender scripts in `scripts/blender/` (`npm run build:models`, needs Blender): `lamp.py` (landing hero + story lamp), `gallery.py` (possibilities gallery), `organiser.py` (Episode 01). To use a different episode model, export a GLB whose top-level objects are named like the component keys in `lib/content.js` (`dock`, `pens`, `cables`, `tray`, `sticky`, plus `base`) and point `model` at it.
 - Without JavaScript, with reduced motion or without WebGL, every scene shows as a normal stacked page.

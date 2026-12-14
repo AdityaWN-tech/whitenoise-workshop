@@ -24,7 +24,8 @@ async function secret() {
 }
 const cookieOpts = (c, maxAge, sameSite = 'Lax') => ({ httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite, path: '/', maxAge })
 // Only same-site paths, so ?next= can't send people to another website.
-const safeNext = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/')
+// After the email step people land on the episode library, not back on the landing story.
+const safeNext = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/#') && n !== '/' ? n : '/episodes')
 const isAdmin = async (c) => (await getSignedCookie(c, await secret(), ADMIN)) === '1'
 
 // ---------- visitors ----------
@@ -58,7 +59,7 @@ app.post('/leave', (c) => {
 
 // Everything below for visitors needs the email gate.
 // The landing story is public; the episode library behind it needs an email.
-for (const path of ['/episodes/*', '/tools', '/resources']) {
+for (const path of ['/episodes', '/episodes/*', '/tools', '/resources']) {
   app.use(path, async (c, next) => {
     if (await getSignedCookie(c, await secret(), ACCESS)) return next()
     return c.redirect(`/access?next=${encodeURIComponent(new URL(c.req.url).pathname)}`)
@@ -69,9 +70,10 @@ const page = (c, title, body, status, script) => c.html(V.layout({ title, body, 
 
 app.get('/', async (c) => {
   const access = Boolean(await getSignedCookie(c, await secret(), ACCESS))
-  const episodes = access ? await publishedEpisodes() : []
-  return c.html(V.layout({ title: 'Home', access, script: '/js/landing.js', body: V.homePage({ episodes, access, now: Date.now() }) }))
+  return c.html(V.layout({ title: 'Home', access, script: '/js/landing.js', body: V.homePage({ access, now: Date.now() }) }))
 })
+
+app.get('/episodes', async (c) => page(c, 'Episodes', V.episodesPage(await publishedEpisodes()), 200, '/js/library.js'))
 
 app.get('/resources', async (c) => page(c, 'Resources', V.resourcesPage(await publishedEpisodes())))
 

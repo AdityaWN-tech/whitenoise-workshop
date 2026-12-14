@@ -69,3 +69,5 @@ export function studioLights(scene, { warm = 0xfff1e0, intensity = 1, shadows = 
 export const loadModel = (url) => new GLTFLoader().loadAsync(url).then((g) => g.scene)
 
 export const clamp01 = (v) => Math.min(1, Math.max(0, v))
+
+export { smoothScroll, splitWords } from './smooth.js'
