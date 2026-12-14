@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { Hono } from 'hono'
 import { getSignedCookie, setSignedCookie, deleteCookie } from 'hono/cookie'
 import { db, publishedEpisodes, fullEpisode, saveSubscriber } from './lib/db.js'
@@ -10,20 +11,25 @@ const app = new Hono()
 const ACCESS = 'wn_access'
 const ADMIN = 'wn_admin'
 
-function secret() {
-  const s = process.env.SESSION_SECRET
-  if (!s || s.length < 32) throw new Error('SESSION_SECRET must be set (32+ characters)')
-  return s
+let _secret
+async function secret() {
+  if (_secret) return _secret
+  const env = process.env.SESSION_SECRET
+  if (env && env.length >= 32) return (_secret = env)
+  // No usable SESSION_SECRET: create a random key once and keep it in the database so it survives redeploys.
+  await db()`INSERT INTO settings (key, value) VALUES ('session_secret', ${randomBytes(32).toString('hex')}) ON CONFLICT (key) DO NOTHING`
+  const [row] = await db()`SELECT value FROM settings WHERE key = 'session_secret'`
+  return (_secret = row.value)
 }
 const cookieOpts = (c, maxAge, sameSite = 'Lax') => ({ httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite, path: '/', maxAge })
 // Only same-site paths, so ?next= can't send people to another website.
 const safeNext = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/')
-const isAdmin = async (c) => (await getSignedCookie(c, secret(), ADMIN)) === '1'
+const isAdmin = async (c) => (await getSignedCookie(c, await secret(), ADMIN)) === '1'
 
 // ---------- visitors ----------
 
 app.get('/access', async (c) => {
-  if (await getSignedCookie(c, secret(), ACCESS)) return c.redirect(safeNext(c.req.query('next')))
+  if (await getSignedCookie(c, await secret(), ACCESS)) return c.redirect(safeNext(c.req.query('next')))
   return c.html(V.layout({ title: 'Get access', intro: true, body: V.accessPage({ next: safeNext(c.req.query('next')) }) }))
 })
 
@@ -36,7 +42,7 @@ app.post('/access', async (c) => {
     return c.html(V.layout({ title: 'Get access', body: V.accessPage({ error: 'Please enter a valid email address.', email: String(form.email ?? ''), next }) }), 422)
   }
   await saveSubscriber(email)
-  await setSignedCookie(c, ACCESS, email, secret(), cookieOpts(c, 60 * 60 * 24 * 365))
+  await setSignedCookie(c, ACCESS, email, await secret(), cookieOpts(c, 60 * 60 * 24 * 365))
   return c.redirect(next, 303)
 })
 
@@ -48,7 +54,7 @@ app.post('/leave', (c) => {
 // Everything below for visitors needs the email gate.
 for (const path of ['/', '/episodes/*', '/tools', '/resources']) {
   app.use(path, async (c, next) => {
-    if (await getSignedCookie(c, secret(), ACCESS)) return next()
+    if (await getSignedCookie(c, await secret(), ACCESS)) return next()
     return c.redirect(`/access?next=${encodeURIComponent(new URL(c.req.url).pathname)}`)
   })
 }
@@ -93,7 +99,7 @@ app.get('/admin/login', (c) => c.html(A.loginPage()))
 app.post('/admin/login', async (c) => {
   const { password } = await c.req.parseBody()
   if (!samePassword(password, process.env.ADMIN_PASSWORD)) return c.html(A.loginPage('Wrong password.'), 401)
-  await setSignedCookie(c, ADMIN, '1', secret(), cookieOpts(c, 60 * 60 * 12, 'Strict'))
+  await setSignedCookie(c, ADMIN, '1', await secret(), cookieOpts(c, 60 * 60 * 12, 'Strict'))
   return c.redirect('/admin', 303)
 })
 

@@ -4,7 +4,7 @@ Email-gated workshop site with an episode gallery, episode guides (web + PDF) an
 Hono on Vercel, Neon Postgres for data, Vercel Blob for pictures and PDFs.
 
 ## Setup
-1. `vercel env pull .env.local --yes` (needs `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `SESSION_SECRET`, `ADMIN_PASSWORD`)
+1. `vercel env pull .env.local --yes` (needs `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN` and `ADMIN_PASSWORD`; `SESSION_SECRET` is optional, a random one is kept in the database if it is missing)
 2. `npm install`
 3. `npm run migrate`, then `npm run seed` (adds Episode 01)
 4. `npm run dev` and open http://localhost:3000
