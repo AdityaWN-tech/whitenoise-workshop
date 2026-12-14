@@ -1,31 +1,4 @@
-// Intro counter 000 → 100, shown once per browser session.
-const loader = document.querySelector('.loader')
-if (loader) {
-  const num = loader.querySelector('.loader-num')
-  if (sessionStorage.getItem('wn-intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) loader.remove()
-  else {
-    sessionStorage.setItem('wn-intro', '1')
-    const start = performance.now()
-    const tick = (t) => {
-      const n = Math.min(100, Math.round(((t - start) / 1400) * 100))
-      num.textContent = String(n).padStart(3, '0')
-      if (n < 100) requestAnimationFrame(tick)
-      else setTimeout(() => loader.classList.add('done'), 250)
-    }
-    requestAnimationFrame(tick)
-  }
-}
-
-// Hero picture tilts toward the cursor.
-const tilt = document.querySelector('.tilt')
-if (tilt && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  tilt.addEventListener('mousemove', (e) => {
-    const r = tilt.getBoundingClientRect()
-    tilt.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 10}deg`)
-    tilt.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - 0.5) * -10}deg`)
-  })
-  tilt.addEventListener('mouseleave', () => { tilt.style.setProperty('--rx', '0deg'); tilt.style.setProperty('--ry', '0deg') })
-}
+// Shared, dependency-free behaviour. Scroll scenes live in /js/landing.js and /js/episode.js (built from src/).
 
 // Copy prompt buttons.
 document.addEventListener('click', async (e) => {
@@ -42,29 +15,37 @@ document.addEventListener('submit', (e) => {
   if (msg && !confirm(msg)) e.preventDefault()
 })
 
-// Build story: scroll position drives the modules (in, labels, assemble) and the final render.
-const story = document.querySelector('.story')
-if (story && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const chapters = story.querySelectorAll('.chapter')
-  const dots = story.querySelectorAll('.story-dots li')
-  const clamp = (v) => Math.min(1, Math.max(0, v))
-  let current = 0, queued = false
-  const update = () => {
-    queued = false
-    const r = story.getBoundingClientRect()
-    const p = clamp(-r.top / (r.height - innerHeight))
-    const t = clamp((p - 0.45) / 0.25)
-    story.style.setProperty('--in', clamp((innerHeight - r.top) / innerHeight).toFixed(3))
-    story.style.setProperty('--l', clamp((p - 0.12) / 0.1).toFixed(3))
-    story.style.setProperty('--t', t.toFixed(3))
-    story.style.setProperty('--r', clamp((p - 0.78) / 0.12).toFixed(3))
-    const ch = p < 0.15 ? 0 : p < 0.45 ? 1 : p < 0.76 ? 2 : 3
-    if (ch !== current) {
-      chapters[current].classList.remove('on'); dots[current].classList.remove('on')
-      chapters[ch].classList.add('on'); dots[ch].classList.add('on'); current = ch
-    }
+// Email access: submit in place with loading, success and error states. Without JS the form posts normally.
+document.addEventListener('submit', async (e) => {
+  const form = e.target.closest('[data-access]')
+  if (!form || e.defaultPrevented) return
+  e.preventDefault()
+  const input = form.querySelector('input[type=email]')
+  const status = form.querySelector('.form-status')
+  const btn = form.querySelector('button[type=submit]')
+  const say = (text, kind) => { status.textContent = text; status.className = `form-status ${kind || ''}` }
+  if (!input.value.trim() || !input.checkValidity()) {
+    input.setAttribute('aria-invalid', 'true'); input.focus()
+    return say('Please enter a valid email address.', 'err')
   }
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update) } }, { passive: true })
-  addEventListener('resize', update)
-  update()
-}
+  input.removeAttribute('aria-invalid')
+  btn.setAttribute('aria-busy', 'true'); btn.dataset.label ??= btn.textContent; btn.textContent = 'Opening…'
+  say('Checking your email…')
+  try {
+    const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
+    say(data.returning ? 'Welcome back! Opening the episode library…' : 'You’re in! Opening the episode library…', 'ok')
+    const next = form.querySelector('[name=next]').value || '/'
+    setTimeout(() => { location.href = next; if (next.includes('#')) location.reload() }, 700)
+  } catch (err) {
+    say(err.message === 'Failed to fetch' ? 'No connection. Check your internet and try again.' : err.message, 'err')
+    btn.removeAttribute('aria-busy'); btn.textContent = btn.dataset.label
+    if (/valid email/.test(err.message)) input.setAttribute('aria-invalid', 'true')
+  }
+})
+
+// Episode page: hide the "scroll to the guide" hint once the guide is on screen.
+const hint = document.querySelector('.guide-hint')
+const guide = document.querySelector('#guide')
+if (hint && guide) new IntersectionObserver(([en]) => hint.classList.toggle('gone', en.isIntersecting || en.boundingClientRect.top < 0)).observe(guide)

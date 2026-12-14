@@ -6,6 +6,7 @@ import { cleanEmail, slugify, samePassword, upload, UploadError } from './lib/ut
 import * as V from './lib/views.js'
 import * as A from './lib/admin-views.js'
 import { buildPdf } from './lib/pdf.js'
+import { EXPERIENCES } from './lib/content.js'
 
 const app = new Hono()
 const ACCESS = 'wn_access'
@@ -30,38 +31,47 @@ const isAdmin = async (c) => (await getSignedCookie(c, await secret(), ADMIN)) =
 
 app.get('/access', async (c) => {
   if (await getSignedCookie(c, await secret(), ACCESS)) return c.redirect(safeNext(c.req.query('next')))
-  return c.html(V.layout({ title: 'Get access', intro: true, body: V.accessPage({ next: safeNext(c.req.query('next')) }) }))
+  return c.html(V.layout({ title: 'Get access', body: V.accessPage({ next: safeNext(c.req.query('next')) }) }))
 })
 
 app.post('/access', async (c) => {
   const form = await c.req.parseBody()
   const next = safeNext(form.next)
-  if (form.website) return c.redirect(next, 303) // honeypot: bots fill the hidden field, people don't
+  const wantsJson = (c.req.header('accept') || '').includes('application/json')
+  const fail = (error, status) => wantsJson
+    ? c.json({ error }, status)
+    : c.html(V.layout({ title: 'Get access', body: V.accessPage({ error, email: String(form.email ?? ''), next }) }), status)
+  // Spam checks: bots fill the hidden field, or submit faster than a person can type.
+  const elapsed = Date.now() - Number(form.t)
+  if (form.website || (form.t && elapsed < 1200)) return wantsJson ? c.json({ error: 'Please try again in a moment.' }, 429) : c.redirect(next, 303)
   const email = cleanEmail(form.email)
-  if (!email) {
-    return c.html(V.layout({ title: 'Get access', body: V.accessPage({ error: 'Please enter a valid email address.', email: String(form.email ?? ''), next }) }), 422)
-  }
-  await saveSubscriber(email)
+  if (!email) return fail('Please enter a valid email address.', 422)
+  const returning = await saveSubscriber(email)
   await setSignedCookie(c, ACCESS, email, await secret(), cookieOpts(c, 60 * 60 * 24 * 365))
-  return c.redirect(next, 303)
+  return wantsJson ? c.json({ ok: true, returning }) : c.redirect(next, 303)
 })
 
 app.post('/leave', (c) => {
   deleteCookie(c, ACCESS, { path: '/' })
-  return c.redirect('/access', 303)
+  return c.redirect('/#explore', 303)
 })
 
 // Everything below for visitors needs the email gate.
-for (const path of ['/', '/episodes/*', '/tools', '/resources']) {
+// The landing story is public; the episode library behind it needs an email.
+for (const path of ['/episodes/*', '/tools', '/resources']) {
   app.use(path, async (c, next) => {
     if (await getSignedCookie(c, await secret(), ACCESS)) return next()
     return c.redirect(`/access?next=${encodeURIComponent(new URL(c.req.url).pathname)}`)
   })
 }
 
-const page = (c, title, body, status) => c.html(V.layout({ title, body, access: true }), status)
+const page = (c, title, body, status, script) => c.html(V.layout({ title, body, access: true, script }), status)
 
-app.get('/', async (c) => page(c, 'Home', V.homePage(await publishedEpisodes())))
+app.get('/', async (c) => {
+  const access = Boolean(await getSignedCookie(c, await secret(), ACCESS))
+  const episodes = access ? await publishedEpisodes() : []
+  return c.html(V.layout({ title: 'Home', access, script: '/js/landing.js', body: V.homePage({ episodes, access, now: Date.now() }) }))
+})
 
 app.get('/resources', async (c) => page(c, 'Resources', V.resourcesPage(await publishedEpisodes())))
 
@@ -81,7 +91,9 @@ async function visibleEpisode(c) {
 
 app.get('/episodes/:slug', async (c) => {
   const ep = await visibleEpisode(c)
-  return ep ? page(c, ep.title, V.episodePage(ep, !ep.published)) : page(c, 'Not found', V.notFound(), 404)
+  if (!ep) return page(c, 'Not found', V.notFound(), 404)
+  const x = EXPERIENCES[ep.slug]
+  return page(c, ep.title, V.episodePage(ep, !ep.published, x), 200, x ? '/js/episode.js' : '')
 })
 
 app.get('/episodes/:slug/guide.pdf', async (c) => {
