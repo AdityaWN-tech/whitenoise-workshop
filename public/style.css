@@ -46,7 +46,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.0
 .nav{position:sticky;top:0;z-index:40;background:rgba(11,11,15,.72);backdrop-filter:blur(14px) saturate(1.4);color:var(--bone);border-bottom:1px solid rgba(242,238,230,.08)}
 .nav-in{display:flex;align-items:center;gap:30px;height:var(--nav)}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;color:inherit}
-.logo svg{color:var(--hot)}
+.logo img{border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,233,169,.25)}
 .logo span{display:grid;font:800 19px/1 var(--display);letter-spacing:-.03em}.logo small{font:500 9.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-top:3px}
 .nav nav{display:flex;gap:28px;font-size:15px;font-weight:500}.nav nav a{text-decoration:none;opacity:.72;transition:opacity .2s,color .2s}.nav nav a:hover{opacity:1;color:var(--volt)}
 .foot{background:var(--night);color:var(--bone);padding:110px 0 40px;overflow:hidden}
