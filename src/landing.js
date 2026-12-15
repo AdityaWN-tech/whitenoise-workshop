@@ -221,7 +221,7 @@ function journey() {
   stage.scene.add(hemi, key)
   // The canvas spans the whole stage (so light never stops at an edge); the lamp sits right of the copy on wide screens.
   // px slides the lamp sideways (fraction of the screen, + = right); narrow screens travel half as far.
-  const S = { show: 0, wire: 0, solid: 0, clip: 1, printer: 0, rot: -0.9, dist: 1, lit: 0, nod: 0, px: 0, drop: 0, pool: 0 }
+  const S = { show: 0, wire: 0, solid: 0, clip: 1, printer: 0, rot: -0.9, dist: 1, lit: 0, nod: 0, px: 0, drop: 0, pool: 0, tilt: 0 }
   stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? -w * S.px * 0.5 : -w * (0.17 + S.px), w < 900 ? h * 0.07 : 0, w, h) // narrow: lift the lamp clear of the swatches
   const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1)
   const wireMat = new THREE.LineBasicMaterial({ color: 0x0b0b0f, transparent: true })
@@ -267,11 +267,12 @@ function journey() {
     canvas.style.opacity = S.show
     holder.rotation.y = S.rot
     holder.position.y = S.drop * H * 3
+    holder.rotation.z = S.tilt
     stage.view(canvas.clientWidth, canvas.clientHeight)
     stage.camera.updateProjectionMatrix()
     wireMat.opacity = S.wire
     for (const m of mats) { m.opacity = S.solid; m.depthWrite = S.solid > 0.9 }
-    clipPlane.constant = S.clip * H * 1.02 + 0.001
+    clipPlane.constant = S.clip >= 0.999 ? 1e6 : S.clip * H * 1.02 + 0.001 // only cut while printing (the lamp may be lifted)
     frameMat.opacity = nozzleMat.opacity = S.printer
     printer.visible = S.printer > 0.01
     const y = S.clip * H
@@ -324,12 +325,15 @@ function journey() {
   })
 
   // 01 IDEA: the lit lamp from the top of the page drops in, zooms in, then pulls back and dissolves into the sketch.
-  tl.set(S, { show: 0, drop: 1, solid: 1, wire: 0, lit: 0.9, dist: 1.1, rot: -3, px: 0 }, 0)
-    .to(S, { show: 1, duration: 0.08 }, 0)
-    .to(S, { drop: 0, duration: 0.32, ease: 'bounce.out' }, 0)
-    .to(S, { rot: -0.9, duration: 0.4 }, 0)
-    .to(S, { dist: 0.55, px: -0.04, duration: 0.22, ease: 'power2.inOut' }, 0.32)
-    .to(S, { dist: 2.2, show: 0, lit: 0, rot: 0.5, duration: 0.3, ease: 'power2.in' }, 0.56)
+  // It glides down close to camera, still lit, turning and settling as the camera pulls back;
+  // then the light goes out, the surfaces melt into wireframe lines, and it fades as the sketch draws.
+  tl.set(S, { show: 0, drop: 0.55, solid: 1, wire: 0, lit: 1, dist: 0.5, rot: -2.6, px: 0.1, tilt: 0.3 }, 0)
+    .to(S, { show: 1, duration: 0.12, ease: 'none' }, 0)
+    .to(S, { drop: 0, dist: 1, rot: -0.9, px: 0, duration: 0.42, ease: 'power3.out' }, 0)
+    .to(S, { tilt: 0, duration: 0.5, ease: 'power2.out' }, 0)
+    .to(S, { lit: 0, duration: 0.12, ease: 'power1.in' }, 0.34)
+    .to(S, { solid: 0, wire: 0.6, rot: -0.4, duration: 0.2, ease: 'power1.inOut' }, 0.44)
+    .to(S, { show: 0, dist: 1.25, duration: 0.2, ease: 'power2.in' }, 0.62)
   // guide lines, rough outline, details, light rays, measurements
   tl.to(layers.idea, { autoAlpha: 1, duration: 0.15 }, 0.6)
     .to(sk.guide, { strokeDashoffset: 0, duration: 0.15, stagger: 0.02 }, 0.62)
