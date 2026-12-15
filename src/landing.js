@@ -233,7 +233,7 @@ function journey() {
 
   const printer = new THREE.Group()
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x2a2a33, roughness: 0.5, transparent: true })
-  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0xff4f1a, roughness: 0.4, transparent: true })
+  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0xff933e, roughness: 0.4, transparent: true })
   const rod = (w, h, d, x, y, z, m = frameMat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); printer.add(b); return b }
   rod(0.3, 0.006, 0.18, 0, -0.003, 0)
   rod(0.005, 0.3, 0.005, -0.14, 0.15, -0.08); rod(0.005, 0.3, 0.005, 0.14, 0.15, -0.08)
@@ -349,7 +349,7 @@ function journey() {
     .to(typing, { n: prompt.length, duration: 0.35, ease: 'none', onUpdate: () => { typed.textContent = prompt.slice(0, Math.round(typing.n)) } }, 1.1)
     .from(figs, { autoAlpha: 0, y: 90, rotate: (i) => (i - 1) * 10, scale: 0.8, stagger: 0.08, duration: 0.3, ease: 'back.out(1.6)' }, 1.38)
     .from(root.querySelectorAll('.j-ai .chips li'), { autoAlpha: 0, x: -24, stagger: 0.06, duration: 0.15 }, 1.55)
-    .to(figs[0], { scale: 1.1, rotate: -3, boxShadow: '0 0 0 4px #FF4F1A, 0 40px 70px -20px rgba(11,11,15,.35)', duration: 0.15 }, 1.72)
+    .to(figs[0], { scale: 1.1, rotate: -3, boxShadow: '0 0 0 4px #FF933E, 0 40px 70px -20px rgba(11,11,15,.35)', duration: 0.15 }, 1.72)
     .to([figs[1], figs[2]], { autoAlpha: 0.2, scale: 0.92, duration: 0.15 }, 1.72)
     .to(layers.ai, { autoAlpha: 0, y: -40, duration: 0.2 }, 1.88)
 

@@ -18,7 +18,11 @@ function start() {
   const track = $('.d-track')
 
   const stage = createStage(canvas, { fov: 26, shadows: true })
-  studioLights(stage.scene, { shadows: true, intensity: 1.15 })
+  const lights = studioLights(stage.scene, { shadows: true, intensity: 1.15 })
+  // Two coloured lights circle the product (palette orange + blue).
+  const warm = new THREE.PointLight(0xff933e, 0, 3), cool = new THREE.PointLight(0x73a5ca, 0, 3)
+  stage.scene.add(warm, cool)
+  const keyBase = lights.key.intensity
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.ShadowMaterial({ opacity: 0.35 }))
   floor.rotation.x = -Math.PI / 2
   floor.receiveShadow = true
@@ -30,7 +34,7 @@ function start() {
     stage.camera.setViewOffset(w, h, phone ? 0 : -w * 0.17, phone ? -h * 0.14 : 0, w, h)
   }
 
-  const S = { rot: -0.7, explode: 0, focus: -1, dim: 0, dist: 1.05, lift: 0 }
+  const S = { rot: -0.7, explode: 0, focus: -1, dim: 0, dist: 1.05, lift: 0, glow: 0.5, spin: 0, flash: 0 }
   const parts = {} // key → { obj, home, dir, mats }
   const product = new THREE.Group()
   stage.scene.add(product)
@@ -59,6 +63,10 @@ function start() {
   const focusPoint = new THREE.Vector3()
   stage.onFrame(() => {
     product.rotation.y = S.rot
+    warm.position.set(Math.cos(S.spin) * 0.55, 0.3, Math.sin(S.spin) * 0.55)
+    cool.position.set(-Math.cos(S.spin) * 0.55, 0.2, -Math.sin(S.spin) * 0.55)
+    warm.intensity = cool.intensity = S.glow * 1.6
+    lights.key.intensity = keyBase * (1 + S.flash)
     for (const [key, p] of Object.entries(parts)) {
       p.obj.position.copy(p.home).addScaledVector(p.dir, S.explode)
       const k = keys.indexOf(key)
@@ -85,6 +93,10 @@ function start() {
 
   const show = (el, at, dur = 0.3) => tl.fromTo(el, { autoAlpha: 0, y: 70, rotate: 1.5 }, { autoAlpha: 1, y: 0, rotate: 0, duration: dur, ease: 'expo.out' }, at)
   const hide = (el, at, dur = 0.22) => tl.to(el, { autoAlpha: 0, y: -60, duration: dur, ease: 'power2.in' }, at)
+  const glow = $('.d-glow'), wipe = $('.d-wipe')
+  // Full-screen colour wipe that hides each chapter change.
+  const wipeAt = (at) => tl.fromTo(wipe, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.14, ease: 'power3.in', immediateRender: false }, at - 0.14)
+    .to(wipe, { clipPath: 'inset(0 0 0 100%)', duration: 0.16, ease: 'power3.out' }, at)
   const n = comps.length
   const T = { explode: 1, comps: 2, tools: 2 + n, assemble: 3.6 + n, end: 4.8 + n }
 
@@ -98,6 +110,12 @@ function start() {
       stage.render()
     },
   })
+
+  // Lighting: the coloured lights orbit the whole way; the glow drifts per chapter.
+  tl.to(S, { spin: Math.PI * 6, duration: T.end, ease: 'none' }, 0)
+    .fromTo(S, { glow: 0.2 }, { glow: 0.8, duration: 0.8 }, 0)
+    .fromTo(glow, { '--gx': '80%', '--ga': 0.15 }, { '--gx': '66%', '--ga': 0.45, duration: 0.8 }, 0)
+  wipeAt(T.explode); wipeAt(T.tools); wipeAt(T.assemble)
 
   // Product introduction: slow rotation.
   tl.fromTo(panels.intro, { autoAlpha: 1, y: 0 }, { autoAlpha: 1, duration: 0.01 }, 0)
@@ -113,6 +131,8 @@ function start() {
   comps.forEach((el, i) => {
     const at = T.comps + i
     tl.set(S, { focus: i }, at)
+      .fromTo(S, { flash: 1.4 }, { flash: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, at)
+      .to(glow, { '--gx': i % 2 ? '58%' : '74%', '--gy': i % 2 ? '40%' : '60%', duration: 0.6 }, at)
     show(el, at + 0.1)
     if (i < n - 1) hide(el, at + 0.85)
   })
@@ -122,7 +142,8 @@ function start() {
   // Tools & workflow: the model steps back, tool cards travel across.
   const travel = () => -Math.max(0, track.scrollWidth - innerWidth + 48)
   tl.set(S, { focus: -1 }, T.tools)
-    .to(S, { dim: 1, dist: 1.5, duration: 0.3 }, T.tools)
+    .to(S, { dim: 1, dist: 1.5, glow: 0.3, duration: 0.3 }, T.tools)
+    .to(glow, { '--ga': 0.15, '--gb': 0.45, '--gx': '50%', duration: 0.3 }, T.tools)
   show(panels.tools, T.tools + 0.05, 0.2)
   tl.fromTo(track, { x: innerWidth * 0.3 }, { x: travel, duration: 1.3, ease: 'none' }, T.tools + 0.1)
   hide(panels.tools, T.assemble - 0.2)
@@ -130,6 +151,9 @@ function start() {
   // Assembly.
   tl.to(S, { dim: 0, dist: 1.0, lift: 0, duration: 0.3 }, T.assemble)
     .to(S, { explode: 0, rot: -0.35, lift: 0.09, dist: 1.35, duration: 0.9 }, T.assemble + 0.1)
+    .to(S, { glow: 1.2, duration: 0.9 }, T.assemble)
+    .to(glow, { '--ga': 0.6, '--gb': 0.3, '--gx': '66%', '--gy': '55%', duration: 0.9 }, T.assemble)
+    .fromTo(S, { flash: 0 }, { flash: 1, duration: 0.2, yoyo: true, repeat: 1, immediateRender: false }, T.assemble + 1)
   show(panels.close, T.assemble + 0.6)
   tl.to({}, { duration: 0.4 }, T.end - 0.2)
 
