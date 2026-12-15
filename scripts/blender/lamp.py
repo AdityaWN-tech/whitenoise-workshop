@@ -46,12 +46,12 @@ def lamp(p, body, joint, shade='cone', lit=False, angles=(-0.45, 1.75, 1.15), x=
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 stage()
-orange = material('orange PLA', '#FF933E', 0.45)
+orange = material('orange PLA', '#FF4F1A', 0.45)
 charcoal = material('charcoal', '#1C1C22', 0.55)
 concepts = [
     lamp('ca', orange, charcoal, 'cone', x=-2),
-    lamp('cb', material('bone', '#FFE9A9', 0.5), material('walnut', '#5A3B28', 0.6), 'dome', angles=(-0.2, 1.55, 1.25), x=0),
-    lamp('cc', material('cobalt', '#73A5CA', 0.4), material('steel', '#C9CCD3', 0.3), 'tube', angles=(-0.6, 2.0, 0.9), x=2),
+    lamp('cb', material('bone', '#EDE6D8', 0.5), material('walnut', '#5A3B28', 0.6), 'dome', angles=(-0.2, 1.55, 1.25), x=0),
+    lamp('cc', material('cobalt', '#3A4DFF', 0.4), material('steel', '#C9CCD3', 0.3), 'tube', angles=(-0.6, 2.0, 0.9), x=2),
 ]
 for i, root in enumerate(concepts):
     frame([root], f'{PUB}/img/story/lamp-concept-{i + 1}.png', (640, 800), azim=70)

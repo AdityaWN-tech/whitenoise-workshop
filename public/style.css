@@ -1,7 +1,7 @@
-/* WhiteNoise · Custom Designe Workshop — night + colorhunt palette FF933E / FFCB56 / FFE9A9 / 73A5CA.
+/* WhiteNoise · Custom Designe Workshop — night, bone, signal orange, volt, cobalt.
    Scroll scenes only take over layout when a page script adds html.motion; otherwise everything stacks and stays readable. */
-:root{--night:#0B0B0F;--night-2:#16161C;--night-3:#22222B;--bone:#FFE9A9;--paper:#FFF8E6;--hot:#FF933E;--hot-2:#D9661A;--volt:#FFCB56;--cobalt:#73A5CA;
-  --ink:#0B0B0F;--ink-2:#5A5860;--line:#E8CF8A;--line-d:#2C2C36;--ok:#1F7A45;--err:#C42B1C;
+:root{--night:#0B0B0F;--night-2:#16161C;--night-3:#22222B;--bone:#F2EEE6;--paper:#FFFFFF;--hot:#FF4F1A;--hot-2:#E63E0C;--volt:#C8FF2E;--cobalt:#3A4DFF;
+  --ink:#0B0B0F;--ink-2:#5A5860;--line:#DCD5C8;--line-d:#2C2C36;--ok:#1F7A45;--err:#C42B1C;
   --display:'Bricolage Grotesque',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,monospace;--nav:68px;--ease:cubic-bezier(.2,.8,.1,1)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scrollbar-width:none}html::-webkit-scrollbar{display:none}
@@ -64,7 +64,7 @@ html.motion .hero-canvas{display:block;position:absolute;inset:0;width:100%;heig
 html.motion .hero-lamp{display:none}
 .hero-in{position:relative;z-index:2;padding-bottom:40px}
 .hero .eyebrow{color:rgba(242,238,230,.75)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--volt);box-shadow:0 0 0 0 rgba(255,203,86,.6);animation:pulse 2s infinite}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--volt);box-shadow:0 0 0 0 rgba(200,255,46,.6);animation:pulse 2s infinite}
 .t-mega .w{display:block;overflow:hidden;padding-bottom:.04em}
 .t-mega .ch{display:inline-block;animation:chIn 1.1s var(--ease) both;animation-delay:calc(.2s + var(--i) * 38ms)}
 .t-mega .w-it{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--hot);letter-spacing:-.02em;font-size:1.08em;line-height:.78;padding-left:.18em}
@@ -74,6 +74,12 @@ html.motion .hero-lamp{display:none}
 .hero .lead{color:rgba(242,238,230,.7);margin:0;font-size:17px;max-width:42ch}
 .hero-hint{position:absolute;z-index:2;right:max(28px,(100vw - 1320px)/2);top:28px;margin:0;font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(242,238,230,.45);display:none}
 html.motion .hero-hint{display:block}
+.hero-says{display:none}html.motion .hero-says{display:block;position:absolute;inset:var(--nav) 0 0;z-index:2;pointer-events:none}
+.say{position:absolute;margin:0;font:800 clamp(56px,10vw,190px)/.82 var(--display);letter-spacing:-.06em;text-transform:uppercase;color:var(--bone);opacity:0}
+.say em{color:var(--hot);text-transform:none;letter-spacing:-.03em}
+.s1{left:5vw;top:30%}.s2{right:5vw;top:34%;text-align:right}.s3{left:0;right:0;bottom:12%;text-align:center}
+@media (max-width:900px){.say{font-size:14vw}.s1,.s2{left:6vw;right:6vw;top:auto;bottom:14%}.s3{bottom:10%}}
+.hero-runway{height:260vh}@media (max-width:900px){.hero-runway{height:200vh}}
 .scroll-cue{position:absolute;z-index:2;left:50%;bottom:86px;width:26px;height:42px;border:2px solid rgba(242,238,230,.4);border-radius:14px;transform:translateX(-50%);display:none}
 .scroll-cue i{position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--volt);animation:wheel 1.6s ease-in-out infinite}
 .ticker{position:relative;z-index:3;background:var(--hot);color:var(--night);overflow:hidden;white-space:nowrap;transform:rotate(-1.2deg);margin:0 -20px -6px;padding:14px 0 16px;border-top:2px solid var(--night)}
@@ -289,7 +295,7 @@ html.motion .d-rail{display:grid;position:absolute;right:max(28px,(100vw - 1320p
 @keyframes fadeUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes ticker{to{transform:translateX(-50%)}}
 @keyframes wheel{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,203,86,.6)}100%{box-shadow:0 0 0 12px rgba(200,255,46,0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,255,46,.6)}100%{box-shadow:0 0 0 12px rgba(200,255,46,0)}}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
