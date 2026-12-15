@@ -175,7 +175,7 @@ function headings() {
   gsap.from('.explore-gate, .explore-open', { y: 80, opacity: 0, rotate: -2, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.explore', start: 'top 70%' } })
 }
 
-// ---------- What is Custom Designe Workshop: panels slide sideways while pinned ----------
+// ---------- What is Custom Design Workshop: panels slide sideways while pinned ----------
 function whatIs() {
   const section = document.querySelector('.what')
   const track = section?.querySelector('.what-track')
