@@ -90,7 +90,7 @@ function start() {
 
   const tl = gsap.timeline({
     defaults: { ease: 'power2.inOut' },
-    scrollTrigger: { trigger: root, pin: $('.d-pin'), start: 'top top', end: `+=${(T.end + 1) * 230}%`, scrub: 1.4, anticipatePin: 1 },
+    scrollTrigger: { trigger: root, pin: $('.d-pin'), start: 'top top', end: `+=${(T.end + 1) * 165}%`, scrub: 1, anticipatePin: 1 },
     onUpdate() {
       const t = tl.time()
       const i = t < T.explode ? 0 : t < T.comps ? 1 : t < T.tools ? 2 : t < T.assemble ? 3 : 4

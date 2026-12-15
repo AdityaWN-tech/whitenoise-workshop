@@ -15,7 +15,28 @@ function start() {
   whatIs()
   journey()
   gallery()
+  stack()
   addEventListener('load', () => ScrollTrigger.refresh())
+}
+
+// ---------- full-screen stacking: the hero stays put and fades back while each section
+// rises over the previous one as a rounded card that grows to fill the screen ----------
+function stack() {
+  document.body.style.background = 'var(--night)' // the dark stage the rounded cards rise against
+  const hero = document.querySelector('.hero')
+  if (hero) {
+    ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', pin: true, pinSpacing: false })
+    gsap.to(hero, { clipPath: 'inset(4% 3% 4% 3% round 48px)', filter: 'brightness(.45)', ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
+  }
+  for (const el of document.querySelectorAll('.what, .journey, .gal, .explore')) {
+    // px, not %: the pinned sections are many screens tall, so a % inset would hide whole screens
+    gsap.fromTo(el, { clipPath: () => `inset(${innerHeight * 0.1}px ${innerWidth * 0.05}px 0px ${innerWidth * 0.05}px round 56px)` }, {
+      clipPath: 'inset(0px 0px 0px 0px round 0px)', ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true,
+        onLeave: () => { el.style.clipPath = 'none' } }, // nothing left to clip; keeps pinned children unclipped
+    })
+  }
 }
 
 // ---------- the lamp rig, shared by the hero and the story ----------
@@ -89,7 +110,7 @@ function hero() {
   const rim = new THREE.DirectionalLight(0xff7a40, 1.6)
   rim.position.set(-0.6, 0.8, -1)
   stage.scene.add(rim, floor())
-  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? -w * 0.1 : -w * 0.37, w < 900 ? h * 0.3 : h * 0.04, w, h)
+  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? -w * 0.1 : -w * 0.4, w < 900 ? h * 0.3 : h * 0.02, w, h)
 
   const L = { v: 0 }
   const mouse = { x: 0.3, y: 0, tx: 0.3, ty: 0 }
@@ -120,7 +141,7 @@ function hero() {
       R.lit(L.v)
     }
     stage.camera.position.y = 0.3 + scroll.p * 0.15
-    stage.camera.position.z = stage.camera.aspect < 0.8 ? 2.1 : 1.3 // phones: smaller lamp, above the headline
+    stage.camera.position.z = stage.camera.aspect < 0.6 ? 2.0 : stage.camera.aspect < 0.9 ? 2.35 : 1.08 // phone / tablet: lamp sits above the headline
     stage.camera.lookAt(0, 0.17, 0)
   })
   stage.resize()
@@ -160,10 +181,10 @@ function whatIs() {
   const track = section?.querySelector('.what-track')
   if (!track) return
   const distance = () => Math.max(0, track.scrollWidth - innerWidth + 56)
-  const length = () => `+=${distance() * 1.8 + innerHeight}`
+  const length = () => `+=${distance() * 1.25 + innerHeight * 0.6}`
   const slide = gsap.to(track, {
     x: () => -distance(), ease: 'none',
-    scrollTrigger: { trigger: section, pin: section.querySelector('.what-pin'), start: 'top top', end: length, scrub: 1.2, invalidateOnRefresh: true },
+    scrollTrigger: { trigger: section, pin: section.querySelector('.what-pin'), start: 'top top', end: length, scrub: 0.9, invalidateOnRefresh: true },
   })
   gsap.to(section.querySelector('.what-progress i'), { scaleX: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: length, scrub: true, invalidateOnRefresh: true } })
   section.querySelectorAll('.what-panel').forEach((panel, i) => {
@@ -211,7 +232,7 @@ function journey() {
 
   const printer = new THREE.Group()
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x2a2a33, roughness: 0.5, transparent: true })
-  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0xff4f1a, roughness: 0.4, transparent: true })
+  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0xff933e, roughness: 0.4, transparent: true })
   const rod = (w, h, d, x, y, z, m = frameMat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); printer.add(b); return b }
   rod(0.3, 0.006, 0.18, 0, -0.003, 0)
   rod(0.005, 0.3, 0.005, -0.14, 0.15, -0.08); rod(0.005, 0.3, 0.005, 0.14, 0.15, -0.08)
@@ -278,7 +299,7 @@ function journey() {
 
   const tl = gsap.timeline({
     defaults: { ease: 'power2.out' },
-    scrollTrigger: { trigger: root, pin: $('.j-pin'), start: 'top top', end: '+=1500%', scrub: 1.2, anticipatePin: 1 },
+    scrollTrigger: { trigger: root, pin: $('.j-pin'), start: 'top top', end: '+=1050%', scrub: 0.9, anticipatePin: 1 },
     onUpdate() {
       const t = tl.time()
       const i = Math.min(5, Math.floor(t))
@@ -312,7 +333,7 @@ function journey() {
     .to(typing, { n: prompt.length, duration: 0.35, ease: 'none', onUpdate: () => { typed.textContent = prompt.slice(0, Math.round(typing.n)) } }, 1.1)
     .from(figs, { autoAlpha: 0, y: 90, rotate: (i) => (i - 1) * 10, scale: 0.8, stagger: 0.08, duration: 0.3, ease: 'back.out(1.6)' }, 1.38)
     .from(root.querySelectorAll('.j-ai .chips li'), { autoAlpha: 0, x: -24, stagger: 0.06, duration: 0.15 }, 1.55)
-    .to(figs[0], { scale: 1.1, rotate: -3, boxShadow: '0 0 0 4px #FF4F1A, 0 40px 70px -20px rgba(11,11,15,.35)', duration: 0.15 }, 1.72)
+    .to(figs[0], { scale: 1.1, rotate: -3, boxShadow: '0 0 0 4px #FF933E, 0 40px 70px -20px rgba(11,11,15,.35)', duration: 0.15 }, 1.72)
     .to([figs[1], figs[2]], { autoAlpha: 0.2, scale: 0.92, duration: 0.15 }, 1.72)
     .to(layers.ai, { autoAlpha: 0, y: -40, duration: 0.2 }, 1.88)
 
@@ -356,7 +377,7 @@ function gallery() {
   const slide = gsap.to(track, {
     x: () => -distance(), ease: 'none',
     scrollTrigger: {
-      trigger: section, pin: section.querySelector('.gal-pin'), start: 'top top', end: () => `+=${distance() * 1.6 + innerHeight * 0.5}`, scrub: 1.2, invalidateOnRefresh: true,
+      trigger: section, pin: section.querySelector('.gal-pin'), start: 'top top', end: () => `+=${distance() * 1.15 + innerHeight * 0.4}`, scrub: 0.9, invalidateOnRefresh: true,
       onUpdate: (s) => lean(clamp(s.getVelocity() / -260, -9, 9)),
     },
   })
