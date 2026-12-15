@@ -74,12 +74,6 @@ html.motion .hero-lamp{display:none}
 .hero .lead{color:rgba(242,238,230,.7);margin:0;font-size:17px;max-width:42ch}
 .hero-hint{position:absolute;z-index:2;right:max(28px,(100vw - 1320px)/2);top:28px;margin:0;font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(242,238,230,.45);display:none}
 html.motion .hero-hint{display:block}
-.hero-says{display:none}html.motion .hero-says{display:block;position:absolute;inset:var(--nav) 0 0;z-index:2;pointer-events:none}
-.say{position:absolute;margin:0;font:800 clamp(56px,10vw,190px)/.82 var(--display);letter-spacing:-.06em;text-transform:uppercase;color:var(--bone);opacity:0}
-.say em{color:var(--hot);text-transform:none;letter-spacing:-.03em}
-.s1{left:5vw;top:30%}.s2{right:5vw;top:34%;text-align:right}.s3{left:0;right:0;bottom:12%;text-align:center}
-@media (max-width:900px){.say{font-size:14vw}.s1,.s2{left:6vw;right:6vw;top:auto;bottom:14%}.s3{bottom:10%}}
-.hero-runway{height:260vh}@media (max-width:900px){.hero-runway{height:200vh}}
 .scroll-cue{position:absolute;z-index:2;left:50%;bottom:86px;width:26px;height:42px;border:2px solid rgba(242,238,230,.4);border-radius:14px;transform:translateX(-50%);display:none}
 .scroll-cue i{position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--volt);animation:wheel 1.6s ease-in-out infinite}
 .ticker{position:relative;z-index:3;background:var(--hot);color:var(--night);overflow:hidden;white-space:nowrap;transform:rotate(-1.2deg);margin:0 -20px -6px;padding:14px 0 16px;border-top:2px solid var(--night)}
@@ -164,6 +158,12 @@ html.motion .j-ai .chips{justify-content:center}
 html.motion .j-final{justify-content:flex-end;padding-bottom:2vh}
 html.motion .j-final img{display:none}
 .journey .j-scene,.journey .j-scene p:last-child,.j-rail{transition:color .6s}
+@media (min-width:901px){
+  html.motion .journey.flip .j-copy{left:auto;right:max(28px,(100vw - 1320px)/2);bottom:48%}
+  html.motion .journey.flip .j-refine{left:auto;right:max(28px,(100vw - 1320px)/2);width:min(36%,500px);top:54%;justify-content:flex-start;align-items:flex-start;gap:16px}
+  html.motion .journey.flip .j-refine .chips,html.motion .journey.flip .j-refine .swatches{position:static}
+  html.motion .journey.flip .dims{display:none}
+}
 .journey.night .j-scene{color:var(--bone)}.journey.night .j-scene p:last-child{color:rgba(242,238,230,.7)}
 .journey.night .j-rail::before{background:var(--line-d)}.journey.night .j-note{color:#55535A}
 .journey.night .j-big{-webkit-text-stroke-color:rgba(242,238,230,.06)}

@@ -23,6 +23,12 @@ function start() {
 // rises over the previous one as a rounded card that grows to fill the screen ----------
 function stack() {
   document.body.style.background = 'var(--night)' // the dark stage the rounded cards rise against
+  const hero = document.querySelector('.hero')
+  if (hero) {
+    ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', pin: true, pinSpacing: false })
+    gsap.to(hero, { clipPath: 'inset(4% 3% 4% 3% round 48px)', filter: 'brightness(.45)', ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
+  }
   for (const el of document.querySelectorAll('.what, .journey, .gal, .explore')) {
     // px, not %: the pinned sections are many screens tall, so a % inset would hide whole screens
     gsap.fromTo(el, { clipPath: () => `inset(${innerHeight * 0.1}px ${innerWidth * 0.05}px 0px ${innerWidth * 0.05}px round 56px)` }, {
@@ -103,18 +109,14 @@ function hero() {
   stage.scene.add(new THREE.HemisphereLight(0xffe9d6, 0x0b0b0f, 0.35))
   const rim = new THREE.DirectionalLight(0xff7a40, 1.6)
   rim.position.set(-0.6, 0.8, -1)
-  stage.scene.add(rim, floor(7))
-  // HS: where the lamp sits (view offset as a fraction of the screen), how close the camera is, which way it faces.
-  // The scroll sequence below tweens it: right + zoom in, left + zoom out, close-up, spin back out.
-  const narrow = () => innerWidth < 900
-  const HS = { ox: 0, oy: 0, z: 1, rot: -0.85, look: 0.17, seq: 0 }
-  const baseX = () => (narrow() ? -0.1 : -0.4), baseY = () => (narrow() ? 0.3 : 0.02)
-  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w * (baseX() + HS.ox), h * (baseY() + HS.oy), w, h)
+  stage.scene.add(rim, floor())
+  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? -w * 0.1 : -w * 0.4, w < 900 ? h * 0.3 : h * 0.02, w, h)
 
   const L = { v: 0 }
   const mouse = { x: 0.3, y: 0, tx: 0.3, ty: 0 }
   let R = null
   const holder = new THREE.Group()
+  holder.rotation.y = -0.85 // head faces left, towards the headline
   stage.scene.add(holder)
   loadModel(canvas.dataset.model).then((model) => {
     holder.add(model)
@@ -125,52 +127,22 @@ function hero() {
   }).catch(() => canvas.remove())
 
   addEventListener('pointermove', (e) => { mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1 }, { passive: true })
-  // Scroll sequence: the hero stays pinned over an empty runway while the same lamp travels and zooms.
-  const runway = document.createElement('div')
-  runway.className = 'hero-runway'
-  section.after(runway)
-  ScrollTrigger.create({ trigger: section, start: 'top top', endTrigger: runway, end: 'bottom top', pin: true, pinSpacing: false })
-  const say = (n) => section.querySelector('.s' + n)
-  const seq = gsap.timeline({ defaults: { ease: 'power2.inOut' },
-    scrollTrigger: { trigger: section, start: 'top top', endTrigger: runway, end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true } })
-  seq.to(section.querySelector('.hero-in'), { xPercent: -12, opacity: 0, duration: 0.6 }, 0)
-    .to(section.querySelector('.ticker'), { yPercent: 160, opacity: 0, duration: 0.6 }, 0)
-    .to(section.querySelector('.hero-hint'), { opacity: 0, duration: 0.3 }, 0)
-    // 1 · far right, zoomed in
-    .to(HS, { ox: () => (narrow() ? -0.15 : -0.16), oy: () => -baseY() + 0.04, z: 0.62, rot: -1.35, look: 0.22, duration: 1 }, 0)
-    .fromTo(say(1), { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.5 }, 0.45)
-    .to(say(1), { opacity: 0, x: -80, duration: 0.4 }, 1.2)
-    // 2 · swings to the left, zooms out
-    .to(HS, { ox: () => (narrow() ? 0.35 : 0.78), z: 1.2, rot: 0.95, look: 0.17, duration: 1 }, 1.2)
-    .fromTo(say(2), { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.5 }, 1.75)
-    .to(say(2), { opacity: 0, x: 80, duration: 0.4 }, 2.45)
-    // 3 · centre, right into the shade
-    .to(HS, { ox: () => -baseX() * 0.92, z: 0.42, rot: -0.3, look: 0.3, duration: 1 }, 2.45)
-    .fromTo(say(3), { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5 }, 3.65)
-    // 4 · spins and pulls back out
-    .to(HS, { z: 1.35, rot: Math.PI * 2 - 0.3, look: 0.17, duration: 1.1 }, 3.5)
-    .to(say(3), { opacity: 0, duration: 0.4 }, 4.2)
-    .to(HS, { seq: 1, duration: 4.6, ease: 'none' }, 0)
-  // While the next section rises over it, the hero dims into a rounded frame.
-  gsap.to(section, { clipPath: 'inset(4% 3% 4% 3% round 48px)', filter: 'brightness(.45)', ease: 'none',
-    scrollTrigger: { trigger: runway, start: 'bottom bottom', end: 'bottom top', scrub: true } })
+  const scroll = { p: 0 }
+  ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom top', onUpdate: (s) => { scroll.p = s.progress } })
+  gsap.to(section.querySelector('.hero-in'), { yPercent: -18, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true } })
 
   stage.camera.position.set(0, 0.3, 1.3)
   stage.onFrame(() => {
     mouse.x += (mouse.tx - mouse.x) * 0.06
     mouse.y += (mouse.ty - mouse.y) * 0.06
     if (R) {
-      const follow = 1 - HS.seq * 0.7 // cursor matters less once the sequence is running
-      R.swivel.rotation.y = R.swivel0 - mouse.x * 0.5 * follow
-      R.head.rotation.x = R.head0 + mouse.y * 0.35 * follow
+      R.swivel.rotation.y = R.swivel0 - mouse.x * 0.5
+      R.head.rotation.x = R.head0 + mouse.y * 0.35 + scroll.p * 0.5
       R.lit(L.v)
     }
-    holder.rotation.y = HS.rot
-    stage.view(canvas.clientWidth, canvas.clientHeight)
-    stage.camera.updateProjectionMatrix()
-    const zb = stage.camera.aspect < 0.6 ? 2.0 : stage.camera.aspect < 0.9 ? 2.35 : 1.08 // phone / tablet: lamp sits above the headline
-    stage.camera.position.set(0, 0.3, zb * HS.z)
-    stage.camera.lookAt(0, HS.look, 0)
+    stage.camera.position.y = 0.3 + scroll.p * 0.15
+    stage.camera.position.z = stage.camera.aspect < 0.6 ? 2.0 : stage.camera.aspect < 0.9 ? 2.35 : 1.08 // phone / tablet: lamp sits above the headline
+    stage.camera.lookAt(0, 0.17, 0)
   })
   stage.resize()
   // Render every frame only while the hero is on screen.
@@ -248,8 +220,9 @@ function journey() {
   key.position.set(0.8, 1.2, 1)
   stage.scene.add(hemi, key)
   // The canvas spans the whole stage (so light never stops at an edge); the lamp sits right of the copy on wide screens.
-  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? 0 : -w * 0.17, w < 900 ? h * 0.07 : 0, w, h) // narrow: lift the lamp clear of the swatches
-  const S = { show: 0, wire: 0, solid: 0, clip: 1, printer: 0, rot: -0.9, dist: 1, lit: 0, nod: 0 }
+  // px slides the lamp sideways (fraction of the screen, + = right); narrow screens travel half as far.
+  const S = { show: 0, wire: 0, solid: 0, clip: 1, printer: 0, rot: -0.9, dist: 1, lit: 0, nod: 0, px: 0, drop: 0, pool: 0 }
+  stage.view = (w, h) => stage.camera.setViewOffset(w, h, w < 900 ? -w * S.px * 0.5 : -w * (0.17 + S.px), w < 900 ? h * 0.07 : 0, w, h) // narrow: lift the lamp clear of the swatches
   const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1)
   const wireMat = new THREE.LineBasicMaterial({ color: 0x0b0b0f, transparent: true })
   const mats = []
@@ -293,6 +266,9 @@ function journey() {
     holder.visible = S.show > 0.01
     canvas.style.opacity = S.show
     holder.rotation.y = S.rot
+    holder.position.y = S.drop * H * 3
+    stage.view(canvas.clientWidth, canvas.clientHeight)
+    stage.camera.updateProjectionMatrix()
     wireMat.opacity = S.wire
     for (const m of mats) { m.opacity = S.solid; m.depthWrite = S.solid > 0.9 }
     clipPlane.constant = S.clip * H * 1.02 + 0.001
@@ -303,7 +279,7 @@ function journey() {
     head.position.set(Math.sin(S.clip * 90) * 0.05, y / printer.scale.y + 0.02, Math.cos(S.clip * 70) * 0.03)
     hemi.intensity = 1.1 * (1 - S.lit * 0.85)
     key.intensity = 2.2 * (1 - S.lit * 0.9)
-    ground.material.opacity = S.lit
+    ground.material.opacity = S.pool
     if (R) { R.lit(S.lit); R.head.rotation.x = R.head0 + Math.sin(S.nod * Math.PI) * 0.25 }
     const d = fit * S.dist
     stage.camera.position.set(Math.sin(S.lit * 0.6) * d * 0.4, H * 0.55 + d * 0.12, d)
@@ -334,6 +310,7 @@ function journey() {
       railItems.forEach((li, k) => li.classList.toggle('on', k === i))
       bar.style.transform = `scaleX(${tl.progress()})`
       root.classList.toggle('night', t > 4.97)
+      root.classList.toggle('flip', t > 3 && t < 4.03) // 04: lamp on the left, words on the right
       stage.render()
     },
   })
@@ -346,13 +323,20 @@ function journey() {
     if (i < bigs.length - 1) tl.to(el, { opacity: 0, yPercent: -20, duration: 0.3 }, i + 0.75)
   })
 
-  // 01 IDEA: guide lines, rough outline, details, light rays, measurements.
-  tl.to(layers.idea, { autoAlpha: 1, duration: 0.15 }, 0)
-    .to(sk.guide, { strokeDashoffset: 0, duration: 0.25, stagger: 0.03 }, 0.05)
-    .to(sk.rough, { strokeDashoffset: 0, duration: 0.35, stagger: 0.04 }, 0.18)
-    .to(sk.detail, { strokeDashoffset: 0, duration: 0.3, stagger: 0.03 }, 0.45)
-    .to(sk.dims, { strokeDashoffset: 0, duration: 0.2, stagger: 0.02 }, 0.62)
-    .to(root.querySelectorAll('.sk-dims text'), { opacity: 1, duration: 0.15, stagger: 0.03 }, 0.66)
+  // 01 IDEA: the lit lamp from the top of the page drops in, zooms in, then pulls back and dissolves into the sketch.
+  tl.set(S, { show: 0, drop: 1, solid: 1, wire: 0, lit: 0.9, dist: 1.1, rot: -3, px: 0 }, 0)
+    .to(S, { show: 1, duration: 0.08 }, 0)
+    .to(S, { drop: 0, duration: 0.32, ease: 'bounce.out' }, 0)
+    .to(S, { rot: -0.9, duration: 0.4 }, 0)
+    .to(S, { dist: 0.55, px: -0.04, duration: 0.22, ease: 'power2.inOut' }, 0.32)
+    .to(S, { dist: 2.2, show: 0, lit: 0, rot: 0.5, duration: 0.3, ease: 'power2.in' }, 0.56)
+  // guide lines, rough outline, details, light rays, measurements
+  tl.to(layers.idea, { autoAlpha: 1, duration: 0.15 }, 0.6)
+    .to(sk.guide, { strokeDashoffset: 0, duration: 0.15, stagger: 0.02 }, 0.62)
+    .to(sk.rough, { strokeDashoffset: 0, duration: 0.15, stagger: 0.02 }, 0.68)
+    .to(sk.detail, { strokeDashoffset: 0, duration: 0.12, stagger: 0.02 }, 0.76)
+    .to(sk.dims, { strokeDashoffset: 0, duration: 0.08, stagger: 0.01 }, 0.82)
+    .to(root.querySelectorAll('.sk-dims text'), { opacity: 1, duration: 0.06, stagger: 0.01 }, 0.86)
     .to(layers.idea, { autoAlpha: 0, scale: 0.85, rotate: -4, duration: 0.25 }, 0.93)
 
   // 02 AI: the prompt types itself, three concepts fan in, concept A is chosen.
@@ -366,14 +350,17 @@ function journey() {
     .to(layers.ai, { autoAlpha: 0, y: -40, duration: 0.2 }, 1.88)
 
   // 03 MODEL: the chosen concept becomes rotating wireframe geometry.
-  tl.to(S, { show: 1, wire: 0.55, duration: 0.25 }, 2.0)
-    .fromTo(S, { dist: 1.25 }, { dist: 1, duration: 0.8 }, 2.0)
+  tl.set(S, { solid: 0, wire: 0, lit: 0, rot: -0.9, px: 0.2, dist: 1.8 }, 1.99)
+    .to(S, { show: 1, wire: 0.55, duration: 0.25 }, 2.0)
+    .to(S, { dist: 0.9, px: 0, duration: 0.8, ease: 'power2.out' }, 2.0)
     .to(S, { rot: Math.PI * 1.6, duration: 2.8, ease: 'none' }, 2.0)
 
   // 04 REFINE: surfaces fill in, materials and dimensions appear.
   tl.to(layers.refine, { autoAlpha: 1, duration: 0.15 }, 3.05)
     .from(root.querySelectorAll('.j-refine .chips li, .dims li, .swatches li'), { autoAlpha: 0, y: 20, stagger: 0.05, duration: 0.15 }, 3.1)
     .to(S, { solid: 1, wire: 0.06, duration: 0.45 }, 3.15)
+    .to(S, { px: -0.42, dist: 0.72, duration: 0.45, ease: 'power2.inOut' }, 3.0)
+    .to(S, { px: 0, duration: 0.3, ease: 'power2.inOut' }, 3.85)
     .to(layers.refine, { autoAlpha: 0, duration: 0.2 }, 3.85)
 
   // 05 PRINT: printer frame appears, the lamp is rebuilt from the bed up.
@@ -388,7 +375,10 @@ function journey() {
   tl.to($('.j-night'), { opacity: 1, duration: 0.25 }, 4.95)
     .to(S, { lit: 1, duration: 0.05 }, 5.08).to(S, { lit: 0.15, duration: 0.04 }, 5.13).to(S, { lit: 1, duration: 0.12 }, 5.17)
     .to(S, { nod: 1, duration: 0.5, ease: 'sine.inOut' }, 5.1)
-    .to(S, { rot: Math.PI * 1.6 + 0.6, dist: 0.95, duration: 0.9, ease: 'none' }, 5.0)
+    .to(S, { pool: 1, duration: 0.15 }, 5.08)
+    .to(S, { rot: Math.PI * 1.6 + 0.6, duration: 0.9, ease: 'none' }, 5.0)
+    .to(S, { px: -0.12, dist: 0.62, duration: 0.35, ease: 'power2.inOut' }, 5.0)
+    .to(S, { dist: 1.05, duration: 0.45, ease: 'power2.inOut' }, 5.4)
     .to(layers.final, { autoAlpha: 1, duration: 0.2 }, 5.2)
     .from(root.querySelectorAll('.triad li'), { autoAlpha: 0, y: 30, stagger: 0.08, duration: 0.2, ease: 'back.out(2)' }, 5.3)
     .to({}, { duration: 0.4 }, 5.6)
