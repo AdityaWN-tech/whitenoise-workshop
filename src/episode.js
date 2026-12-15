@@ -20,7 +20,7 @@ function start() {
   const stage = createStage(canvas, { fov: 26, shadows: true })
   const lights = studioLights(stage.scene, { shadows: true, intensity: 1.15 })
   // Two coloured lights circle the product (palette orange + blue).
-  const warm = new THREE.PointLight(0xff933e, 0, 3), cool = new THREE.PointLight(0x73a5ca, 0, 3)
+  const warm = new THREE.PointLight(0xd0311e, 0, 3), cool = new THREE.PointLight(0xf7d87f, 0, 3)
   stage.scene.add(warm, cool)
   const keyBase = lights.key.intensity
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.ShadowMaterial({ opacity: 0.35 }))

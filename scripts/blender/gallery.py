@@ -13,11 +13,11 @@ stage()
 
 # Twisted vase
 vase = empty('vase', loc=(-1, 0, 0))
-o = solidify(mesh('vase_body', faceted(190, 52, 12, 70, 0.32, 0.10), material('cobalt', '#73A5CA', 0.45), vase, smooth=False), 2.4)
+o = solidify(mesh('vase_body', faceted(190, 52, 12, 70, 0.32, 0.10), material('cobalt', '#BE1A1A', 0.45), vase, smooth=False), 2.4)
 
 # Faceted planter with a succulent
 planter = empty('planter', loc=(0, 0, 0))
-solidify(mesh('pot', faceted(95, 78, 7, 25, 0.18, 0.0, rings=10), material('bone', '#FFE9A9', 0.55), planter, smooth=False), 3)
+solidify(mesh('pot', faceted(95, 78, 7, 25, 0.18, 0.0, rings=10), material('bone', '#F8EBAB', 0.55), planter, smooth=False), 3)
 mesh('soil', cyl(42, 4), material('soil', '#3B2A20', 0.9), planter, (0, 0, 82 * MM))
 leaf = material('leaf', '#5E8C5A', 0.5)
 for ring, (n, tilt, length) in enumerate(((7, 1.0, 62), (5, 0.6, 52), (3, 0.25, 40))):
@@ -29,7 +29,7 @@ for ring, (n, tilt, length) in enumerate(((7, 1.0, 62), (5, 0.6, 52), (3, 0.25, 
 
 # Headphone stand
 stand = empty('stand', loc=(1, 0, 0))
-char, volt = material('charcoal', '#1C1C22', 0.5), material('volt', '#FFCB56', 0.45)
+char, volt = material('charcoal', '#1C1C22', 0.5), material('volt', '#F7D87F', 0.45)
 mesh('stand_base', cyl(60, 14), char, stand, (0, 0, 7 * MM))
 solidify(mesh('stand_col', faceted(240, 26, 6, 120, 0.0, 0.0, rings=24, floor=False), volt, stand, (0, 0, 14 * MM), smooth=False), 4)
 top = mesh('stand_top', lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=70 * MM, radius2=70 * MM, depth=34 * MM), char, stand, (0, 0, 262 * MM), (math.pi / 2, 0, 0))
@@ -37,7 +37,7 @@ top.scale = (1, 0.42, 1)
 
 # Key bowl
 bowl = empty('bowl', loc=(2, 0, 0))
-solidify(mesh('bowl_body', faceted(46, 110, 9, 30, 0.35, 0.0, rings=8), material('orange', '#FF933E', 0.45), bowl, smooth=False), 3)
+solidify(mesh('bowl_body', faceted(46, 110, 9, 30, 0.35, 0.0, rings=8), material('orange', '#D0311E', 0.45), bowl, smooth=False), 3)
 
 for root, name, az in ((vase, 'vase', 30), (planter, 'planter', 30), (stand, 'headphone-stand', 40), (bowl, 'key-bowl', 25)):
     frame([root], f'{OUT}/{name}.png', (800, 1000) if name != 'key-bowl' else (900, 700), azim=az, elev=14 if name != 'key-bowl' else 30)

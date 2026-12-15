@@ -30,10 +30,10 @@ def srgb(h):
 
 PLA = mat('PLA black', srgb('#1E1E21'), 0.62)
 WOOD = mat('Walnut', srgb('#5B341F'), 0.45)
-ORANGE = mat('Orange PLA', srgb('#FF933E'), 0.5)
-BLUE = mat('Phone screen', srgb('#73A5CA'), 0.25)
+ORANGE = mat('Orange PLA', srgb('#D0311E'), 0.5)
+BLUE = mat('Phone screen', srgb('#BE1A1A'), 0.25)
 WHITE = mat('White', srgb('#EDEAE2'), 0.4)
-YELLOW = mat('Sticky notes', srgb('#FFCB56'), 0.7)
+YELLOW = mat('Sticky notes', srgb('#F7D87F'), 0.7)
 NAVY = mat('Navy', srgb('#22324F'), 0.5)
 FELT = mat('Felt pad', srgb('#3A3A3C'), 0.9)
 
